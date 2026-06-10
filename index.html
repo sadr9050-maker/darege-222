@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>حل معادله درجه دو</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0f0f1a; --surface: #1a1a2e; --card: #16213e;
+    --accent: #7c3aed; --accent2: #a855f7; --glow: rgba(124, 58, 237, 0.4);
+    --text: #f0f0ff; --muted: #8888aa; --success: #10b981;
+    --error: #f43f5e; --border: rgba(124,58,237,0.3);
+  }
+  body { font-family: 'Vazirmatn', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 0; }
+  .phone-shell { width: 100%; max-width: 420px; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
+  .status-bar { background: var(--surface); padding: 10px 20px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .app-bar { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 16px 20px; border-bottom: 1px solid var(--border); position: relative; }
+  .app-bar::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .app-bar h1 { font-size: 20px; font-weight: 700; color: var(--text); }
+  .app-bar .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .content { flex: 1; padding: 20px 16px; overflow-y: auto; }
+  .formula-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; text-align: center; }
+  .formula-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; }
+  .formula-text { font-size: 22px; font-weight: 600; color: var(--accent2); direction: ltr; text-shadow: 0 0 20px var(--glow); }
+  .inputs-section { margin-bottom: 20px; }
+  .inputs-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label { font-size: 12px; color: var(--muted); text-align: center; }
+  .coeff-label { font-size: 14px; color: var(--accent2); font-weight: 600; text-align: center; }
+  .coeff-input { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 10px; color: var(--text); font-family: 'Vazirmatn', sans-serif; font-size: 18px; font-weight: 600; text-align: center; outline: none; transition: all 0.25s ease; direction: ltr; width: 100%; }
+  .coeff-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); background: #1e1e3a; }
+  .coeff-input::placeholder { color: var(--muted); font-size: 14px; }
+  .eq-preview { background: var(--surface); border-radius: 12px; padding: 12px 16px; text-align: center; font-size: 16px; color: var(--muted); direction: ltr; min-height: 44px; transition: all 0.3s; }
+  .eq-preview.active { color: var(--text); }
+  .btn-solve { width: 100%; background: linear-gradient(135deg, var(--accent) 0%, #9333ea 100%); color: white; border: none; border-radius: 14px; padding: 16px; font-size: 17px; font-family: 'Vazirmatn', sans-serif; font-weight: 700; cursor: pointer; margin-bottom: 10px; transition: all 0.2s ease; box-shadow: 0 4px 20px var(--glow); }
+  .btn-solve:active { transform: scale(0.98); }
+  .btn-clear { width: 100%; background: transparent; color: var(--muted); border: 1.5px solid var(--border); border-radius: 14px; padding: 13px; font-size: 15px; font-family: 'Vazirmatn', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .result-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-top: 20px; display: none; animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .result-card.show { display: block; }
+  .result-title { font-size: 13px; color: var(--muted); letter-spacing: 2px; margin-bottom: 14px; }
+  .discriminant-row { background: var(--surface); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .disc-label { font-size: 13px; color: var(--muted); }
+  .disc-value { font-size: 16px; font-weight: 700; direction: ltr; }
+  .disc-status { font-size: 11px; padding: 3px 10px; border-radius: 20px; }
+  .status-two { background: rgba(16,185,129,0.15); color: var(--success); }
+  .status-one { background: rgba(168,85,247,0.15); color: var(--accent2); }
+  .status-none { background: rgba(244,63,94,0.15); color: var(--error); }
+  .roots-grid { display: grid; gap: 10px; }
+  .root-item { background: var(--surface); border-radius: 12px; padding: 14px 16px; border-right: 3px solid var(--accent); }
+  .root-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .root-value { font-size: 20px; font-weight: 700; color: var(--text); direction: ltr; }
+  .steps-toggle { width: 100%; background: transparent; color: var(--accent2); border: 1px dashed var(--border); border-radius: 10px; padding: 10px; font-family: 'Vazirmatn', sans-serif; font-size: 13px; cursor: pointer; margin-top: 14px; }
+  .steps-box { background: var(--surface); border-radius: 12px; padding: 16px; margin-top: 10px; display: none; font-size: 13px; line-height: 2; color: var(--muted); direction: ltr; }
+  .steps-box.show { display: block; }
+  .steps-box .step { color: var(--text); margin: 4px 0; }
+  .steps-box .step-label { color: var(--accent2); font-weight: 600; }
+  .error-msg { color: var(--error); font-size: 13px; text-align: center; padding: 10px; background: rgba(244,63,94,0.08); border-radius: 10px; border: 1px solid rgba(244,63,94,0.2); margin-top: 10px; display: none; }
+  .error-msg.show { display: block; }
+  .nav-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 30px 16px; display: flex; justify-content: space-around; }
+  .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 10px; cursor: pointer; }
+  .nav-btn.active { color: var(--accent2); }
+  .nav-icon { font-size: 20px; }
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 16px 0; }
+</style>
+</head>
+<body>
+<div class="phone-shell">
+  <div class="status-bar"><span id="clock">۹:۴۱</span><span>📶 🔋</span></div>
+  <div class="app-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="font-size:26px;">🔢</span>
+      <div><h1>حل معادله درجه دو</h1><div class="subtitle">Quadratic Equation Solver</div></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="formula-card">
+      <div class="formula-label">فرمول کلی</div>
+      <div class="formula-text">ax² + bx + c = 0</div>
+      <div style="margin-top:10px; font-size:12px; color: var(--muted); direction:ltr;">x = (−b ± √(b²−4ac)) / 2a</div>
+    </div>
+    <div class="inputs-section">
+      <div class="inputs-row">
+        <div class="input-group"><div class="coeff-label">a</div><input class="coeff-input" id="inpA" type="number" placeholder="1" oninput="updatePreview()"><label>ضریب x²</label></div>
+        <div class="input-group"><div class="coeff-label">b</div><input class="coeff-input" id="inpB" type="number" placeholder="0" oninput="updatePreview()"><label>ضریب x</label></div>
+        <div class="input-group"><div class="coeff-label">c</div><input class="coeff-input" id="inpC" type="number" placeholder="0" oninput="updatePreview()"><label>عدد ثابت</label></div>
+      </div>
+      <div class="eq-preview" id="eqPreview">معادله اینجا نمایش داده می‌شود</div>
+    </div>
+    <div class="divider"></div>
+    <button class="btn-solve" onclick="solve()">⚡ حل معادله</button>
+    <button class="btn-clear" onclick="clearAll()">پاک کردن</button>
+    <div class="error-msg" id="errMsg"></div>
+    <div class="result-card" id="resultCard">
+      <div class="result-title">نتیجه</div>
+      <div class="discriminant-row">
+        <div><div class="disc-label">دلتا (Δ = b² − 4ac)</div><div class="disc-value" id="discVal">—</div></div>
+        <span class="disc-status" id="discStatus">—</span>
+      </div>
+      <div class="roots-grid" id="rootsGrid"></div>
+      <button class="steps-toggle" onclick="toggleSteps()">📋 نمایش مراحل حل</button>
+      <div class="steps-box" id="stepsBox"></div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <div class="nav-btn active"><span class="nav-icon">🏠</span><span>خانه</span></div>
+    <div class="nav-btn"><span class="nav-icon">📊</span><span>نمودار</span></div>
+    <div class="nav-btn"><span class="nav-icon">📖</span><span>راهنما</span></div>
+  </div>
+</div>
+<script>
+function updateClock() { const now = new Date(); document.getElementById('clock').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0'); }
+updateClock(); setInterval(updateClock, 30000);
+function fmtCoeff(val, variable, isFirst) {
+  if (val === 0) return '';
+  const sign = val < 0 ? ' − ' : (isFirst ? '' : ' + ');
+  const abs = Math.abs(val);
+  if (variable === '') return (isFirst && val < 0 ? '−' : sign) + abs;
+  if (abs === 1) return (val < 0 ? (isFirst ? '−' : ' − ') : (isFirst ? '' : ' + ')) + variable;
+  return (isFirst && val < 0 ? '−' : sign) + abs + variable;
+}
+function updatePreview() {
+  const a = parseFloat(document.getElementById('inpA').value);
+  const b = parseFloat(document.getElementById('inpB').value);
+  const c = parseFloat(document.getElementById('inpC').value);
+  const prev = document.getElementById('eqPreview');
+  if (isNaN(a) && isNaN(b) && isNaN(c)) { prev.textContent = 'معادله اینجا نمایش داده می‌شود'; prev.classList.remove('active'); return; }
+  const av = isNaN(a)?0:a, bv = isNaN(b)?0:b, cv = isNaN(c)?0:c;
+  let parts = [];
+  if (av !== 0) parts.push(fmtCoeff(av, 'x²', true));
+  if (bv !== 0) parts.push(fmtCoeff(bv, 'x', parts.length === 0));
+  if (cv !== 0) parts.push(fmtCoeff(cv, '', parts.length === 0));
+  if (parts.length === 0) parts.push('0');
+  prev.textContent = parts.join('') + ' = 0'; prev.classList.add('active');
+}
+function solve() {
+  const aRaw = document.getElementById('inpA').value, bRaw = document.getElementById('inpB').value, cRaw = document.getElementById('inpC').value;
+  const errEl = document.getElementById('errMsg'); errEl.classList.remove('show');
+  if (aRaw===''||bRaw===''||cRaw==='') { errEl.textContent='⚠️ لطفاً همه ضرایب را وارد کنید'; errEl.classList.add('show'); return; }
+  const a=parseFloat(aRaw), b=parseFloat(bRaw), c=parseFloat(cRaw);
+  if (a===0) { errEl.textContent='⚠️ ضریب a نمی‌تواند صفر باشد'; errEl.classList.add('show'); return; }
+  const disc = b*b - 4*a*c;
+  const card = document.getElementById('resultCard'); card.classList.add('show');
+  document.getElementById('discVal').textContent = fmt(disc);
+  const statusEl = document.getElementById('discStatus'), grid = document.getElementById('rootsGrid'), steps = document.getElementById('stepsBox');
+  const stepsHtml = `<div class="step"><span class="step-label">گام ۱:</span> Δ = b² − 4ac = (${b})² − 4×(${a})×(${c}) = <strong>${fmt(disc)}</strong></div><div class="step"><span class="step-label">گام ۲:</span> x = (−b ± √Δ) / 2a</div>`;
+  if (disc > 0) {
+    statusEl.textContent='۲ جواب حقیقی'; statusEl.className='disc-status status-two';
+    const x1=(-b+Math.sqrt(disc))/(2*a), x2=(-b-Math.sqrt(disc))/(2*a);
+    grid.innerHTML=`<div class="root-item"><div class="root-label">جواب اول (x₁)</div><div class="root-value">${fmt(x1)}</div></div><div class="root-item"><div class="root-label">جواب دوم (x₂)</div><div class="root-value">${fmt(x2)}</div></div>`;
+    steps.innerHTML=stepsHtml+`<div class="step">x₁ = ${fmt(x1)} &nbsp;|&nbsp; x₂ = ${fmt(x2)}</div>`;
+  } else if (disc===0) {
+    statusEl.textContent='۱ جواب تکراری'; statusEl.className='disc-status status-one';
+    const x=-b/(2*a);
+    grid.innerHTML=`<div class="root-item" style="border-right-color:var(--accent2)"><div class="root-label">جواب تکراری (x₁ = x₂)</div><div class="root-value">${fmt(x)}</div></div>`;
+    steps.innerHTML=stepsHtml+`<div class="step">x = ${fmt(x)}</div>`;
+  } else {
+    statusEl.textContent='جواب مختلط'; statusEl.className='disc-status status-none';
+    const r=-b/(2*a), im=Math.sqrt(-disc)/(2*a);
+    grid.innerHTML=`<div class="root-item" style="border-right-color:var(--error)"><div class="root-label">x₁</div><div class="root-value">${fmt(r)} + ${fmt(im)}i</div></div><div class="root-item" style="border-right-color:var(--error)"><div class="root-label">x₂</div><div class="root-value">${fmt(r)} − ${fmt(im)}i</div></div>`;
+    steps.innerHTML=stepsHtml+`<div class="step">x₁ = ${fmt(r)} + ${fmt(im)}i &nbsp;|&nbsp; x₂ = ${fmt(r)} − ${fmt(im)}i</div>`;
+  }
+  document.getElementById('stepsBox').classList.remove('show');
+  setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+function fmt(n) { return Number.isInteger(n) ? n.toString() : parseFloat(n.toFixed(6)).toString(); }
+function toggleSteps() { document.getElementById('stepsBox').classList.toggle('show'); }
+function clearAll() { ['inpA','inpB','inpC'].forEach(id=>document.getElementById(id).value=''); document.getElementById('eqPreview').textContent='معادله اینجا نمایش داده می‌شود'; document.getElementById('eqPreview').classList.remove('active'); document.getElementById('resultCard').classList.remove('show'); document.getElementById('errMsg').classList.remove('show'); }
+</script>
+</body>
+</html>
